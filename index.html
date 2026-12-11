@@ -435,7 +435,7 @@
     .memories-button.is-ready { animation: reveal-in 650ms cubic-bezier(.18,.8,.25,1.1) both; }
 
     .love-you {
-      position: fixed;
+      position: absolute;
       z-index: 3;
       right: 1rem;
       bottom: .95rem;
@@ -451,6 +451,85 @@
     }
 
     .love-you span { color: #e786aa; letter-spacing: 0; }
+
+    .wish-section {
+      display: grid;
+      gap: .65rem;
+      width: min(100%, 430px);
+      margin: .05rem auto .3rem;
+      padding: .9rem 1rem 1rem;
+      border: 1px solid rgb(255 255 255 / 86%);
+      border-radius: 20px;
+      background: rgb(255 251 255 / 86%);
+      box-shadow: 0 10px 28px rgb(104 72 117 / 11%);
+      text-align: left;
+    }
+
+    .wish-section.is-ready { animation: reveal-in 650ms cubic-bezier(.18,.8,.25,1.08) both; }
+
+    .wish-section h3 {
+      margin: 0;
+      color: #886a98;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.45rem;
+      font-weight: 400;
+      text-align: center;
+    }
+
+    .wish-form { display: grid; gap: .6rem; }
+
+    .wish-input {
+      width: 100%;
+      min-height: 76px;
+      padding: .7rem .8rem;
+      resize: vertical;
+      border: 1px solid #e5d5e9;
+      border-radius: 13px;
+      background: rgb(255 255 255 / 84%);
+      color: #55465f;
+      font: inherit;
+      font-size: .91rem;
+      line-height: 1.45;
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .wish-input:focus { border-color: #c29dcc; box-shadow: 0 0 0 3px rgb(194 157 204 / 19%); }
+    .wish-input::placeholder { color: #ad9bb4; }
+
+    .wish-submit {
+      justify-self: center;
+      padding: .55rem 1.1rem;
+      border: 1px solid rgb(255 255 255 / 85%);
+      border-radius: 999px;
+      background: linear-gradient(135deg, #edabc4, #df8ab1);
+      box-shadow: 0 6px 15px rgb(195 115 153 / 18%);
+      color: white;
+      cursor: pointer;
+      font-size: .85rem;
+      font-weight: 700;
+    }
+
+    .wish-submit:focus-visible { outline: 3px solid #bb9bd2; outline-offset: 3px; }
+
+    .wish-response {
+      margin: .1rem 0 0;
+      color: #8a698f;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.03rem;
+      text-align: center;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
 
     .reveal h2 {
       margin: .2rem 0 .25rem;
@@ -791,6 +870,15 @@
           </button>
         </div>
         <p class="cake-hint" id="cakeHint" aria-live="polite">Tap the cake 3 times to blow out the candle</p>
+        <section class="wish-section" id="wishSection" hidden aria-labelledby="wishTitle">
+          <h3 id="wishTitle">Make any wish</h3>
+          <form class="wish-form" id="wishForm">
+            <label class="sr-only" for="wishInput">Write your wish</label>
+            <textarea class="wish-input" id="wishInput" maxlength="240" placeholder="Write anything your heart wishes for…" required></textarea>
+            <button class="wish-submit" type="submit">Make my wish</button>
+          </form>
+          <p class="wish-response" id="wishResponse" role="status" hidden>Your wish will be fulfilled 😊</p>
+        </section>
         <button class="memories-button" id="memoriesButton" type="button" hidden>Let's see our Memories Together</button>
       </section>
 
@@ -801,20 +889,20 @@
           <h3 class="year-heading" id="year-2023">2023</h3>
           <div class="memory-grid">
             <figure class="memory-card" style="--tilt: -1.5deg">
-              <img src="photos/1.jpg" alt="Two friends posing together in a warmly lit restaurant" loading="lazy" />
+              <img src="photos/1.jpg" alt="A photo of two friends standing together at night" loading="lazy" />
               <figcaption>memory no. 1</figcaption>
             </figure>
             <figure class="memory-card" style="--tilt: 1deg">
-              <img src="photos/2.jpg" alt="A heart-shaped glass keepsake and decorative jars" loading="lazy" />
+              <img src="photos/2.jpg" alt="A keepsake with colorful sand and small decorative jars" loading="lazy" />
               <figcaption>memory no. 2</figcaption>
             </figure>
             <figure class="memory-card" style="--tilt: -1deg">
-              <img src="photos/3.jpg" alt="A hand holding a glowing red rose" loading="lazy" />
+              <img src="photos/3.jpg" alt="A red rose held gently in a hand" loading="lazy" />
               <figcaption>memory no. 3</figcaption>
             </figure>
           </div>
         </section>
-        <p class="missing-memories">no photos together from 2024-2026 🥲. But I Love the small moments we have together ❤️. As always be there for you 💖. Be happy and healthy!</p>
+        <p class="missing-memories">no photos together from 2024-2026. But I Love the small moments we have together ❤️. As always be there for you 💖. Be happy and healthy!</p>
         <button class="replay" id="backButton" type="button">Back to birthday</button>
       </div>
     </section>
@@ -850,6 +938,10 @@
     const paperLayer = document.getElementById("paperLayer");
     const cakeButton = document.getElementById("cakeButton");
     const cakeHint = document.getElementById("cakeHint");
+    const wishSection = document.getElementById("wishSection");
+    const wishForm = document.getElementById("wishForm");
+    const wishInput = document.getElementById("wishInput");
+    const wishResponse = document.getElementById("wishResponse");
     const memoriesButton = document.getElementById("memoriesButton");
     let cakeClicks = 0;
     let partyStarted = false;
@@ -938,9 +1030,20 @@
         cakeButton.classList.add("is-blown");
         cakeButton.setAttribute("aria-label", "The candle is out and 18 is floating in smoky letters above the cake.");
         cakeHint.textContent = "Wish made! The candle is out ✨";
+        wishSection.hidden = false;
+        wishSection.classList.add("is-ready");
         memoriesButton.hidden = false;
         memoriesButton.classList.add("is-ready");
       }
+    });
+
+    wishForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!wishInput.value.trim()) {
+        wishInput.focus();
+        return;
+      }
+      wishResponse.hidden = false;
     });
 
     button.addEventListener("click", startBirthday);
